@@ -3,13 +3,20 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { NestFactory } from '@nestjs/core';
 import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { AppModule } from './app.module.js';
+import { Logger } from 'pino-nestjs';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
     AppModule,
     new NodeAdapter(),
-    { routeConflictPolicy: { duplicate: 'error', shadow: 'warn' } },
+
+    {
+      routeConflictPolicy: { duplicate: 'error', shadow: 'warn' },
+      bufferLogs: true,
+    },
   );
+
+  app.useLogger(app.get(Logger));
 
   const openApiDoc = SwaggerModule.createDocument(
     app,
