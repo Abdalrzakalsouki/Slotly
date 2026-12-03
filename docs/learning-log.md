@@ -17,5 +17,8 @@ would do differently, and one concept I can now explain.
 8. learnt that pino is prefered over the built in Nestjs logger since it is faster, lighter and more stander, in addition pino offer
    out of the box a unique id per request through pino http, knowing that pino can integrate with Nestjs and register in the root moduler
    and main to follow the same stander Nestjs pattren
+9. learnt that we can wrap nestjs in a test app and use test container to
+make a real integration test for our database while keep be able to pass
+migrations to feed the test database
 
    _(not started)_
