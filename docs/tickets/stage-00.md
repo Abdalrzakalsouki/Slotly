@@ -8,7 +8,7 @@ No business features yet.
 
 ------------------------------------------------------------------------
 
-### S0-01 The repository exists with a clean Git workflow
+### S0-01 The repository exists with a clean Git workflow (DONE)
 
 **Why:** every later ticket is a branch and a pull request; set the habit
 now.
@@ -32,7 +32,7 @@ work alone.
 
 ------------------------------------------------------------------------
 
-### S0-02 NestJS skeleton with strict TypeScript and linting
+### S0-02 NestJS skeleton with strict TypeScript and linting (DONE)
 
 **Why:** strict types catch bugs before they run; consistent style keeps
 diffs small.
@@ -54,7 +54,7 @@ sentence each.
 
 ------------------------------------------------------------------------
 
-### S0-03 Local infrastructure with Docker Compose
+### S0-03 Local infrastructure with Docker Compose (DONE)
 
 **Why:** everyone (and CI) runs the same Postgres, Redis and mail catcher.
 **Do:**
@@ -85,7 +85,7 @@ sentence each.
 
 ------------------------------------------------------------------------
 
-### S0-04 Configuration is validated at startup
+### S0-04 Configuration is validated at startup (DONE)
 
 **Why:** a missing or wrong environment variable should fail on boot, not
 at 3 AM in production.
@@ -109,7 +109,7 @@ what must never be committed.
 
 ------------------------------------------------------------------------
 
-### S0-05 Structured logging with a request ID
+### S0-05 Structured logging with a request ID (DONE)
 
 **Why:** you cannot debug what you cannot trace; the request ID links
 every log line of one request.
@@ -132,7 +132,7 @@ should never be logged.
 
 ------------------------------------------------------------------------
 
-### S0-06 Integration test harness on a real database
+### S0-06 Integration test harness on a real database (DONE)
 
 **Why:** mocking the database hides real bugs (constraints, transactions,
 RLS). You will test against real Postgres from now on.
