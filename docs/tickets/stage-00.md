@@ -155,7 +155,7 @@ and why this project favors integration tests.
 
 ---
 
-### S0-07 Health and readiness endpoints
+### S0-07 Health and readiness endpoints (DONE)
 
 **Why:** orchestrators and monitors need to know if the app is alive and
 if it can serve traffic.
