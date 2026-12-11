@@ -177,7 +177,7 @@ each.
 
 ---
 
-### S0-08 API docs at /docs
+### S0-08 API docs at /docs (DONE)
 
 **Why:** OpenAPI is your test client now and the contract for everyone
 later.
