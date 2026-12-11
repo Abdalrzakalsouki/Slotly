@@ -34,5 +34,5 @@ would do differently, and one concept I can now explain.
 19. learnt that Nestjs will always right the status code for use and default to 200 if we did not specific, otherwise we change that through the @httpcode and this we can just make the response simple as status ok
 20. learnt that a simple text or status return can go directly into the controller but any bussiness logic even if it is simple and short should go to a service for better spreation and control and readbility
 21. learnt that we should handle the throw with specific expection like throw serviceNotAvaliable so Nestjs can map the correct status code -> 503 in this case
-
-_(not started)_
+22. learnt that we can make swagger auto detect all the routes in the api and that we can also support a json version
+    _(not started)_
