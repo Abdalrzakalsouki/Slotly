@@ -4,6 +4,8 @@ import { NestFactory } from '@nestjs/core';
 import { NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
 import { AppModule } from './app.module.js';
 import { Logger } from 'pino-nestjs';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -18,16 +20,30 @@ async function bootstrap() {
 
   app.useLogger(app.get(Logger));
 
-  const openApiDoc = SwaggerModule.createDocument(
-    app,
-    new DocumentBuilder()
-      .setTitle('Example API')
-      .setDescription('Example API description')
-      .setVersion('1.0')
-      .build(),
-  );
+  const appInfo = JSON.parse(
+    readFileSync(join(process.cwd(), 'package.json'), 'utf8'),
+  ) as {
+    name?: string;
+    description?: string;
+    version?: string;
+  };
 
-  SwaggerModule.setup('api', app, cleanupOpenApiDoc(openApiDoc));
+  const openAPIConfig = new DocumentBuilder()
+    .setTitle(`${appInfo.name} API` || 'API')
+    .setDescription(appInfo.description || 'Booking API')
+    .setVersion(appInfo.version || '1.0')
+    .addBearerAuth()
+    .build();
+
+  const documentFactory = () => {
+    const docs = SwaggerModule.createDocument(app, openAPIConfig);
+    return cleanupOpenApiDoc(docs);
+  };
+
+  SwaggerModule.setup('docs', app, documentFactory, {
+    jsonDocumentUrl: 'docs-json',
+  });
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
