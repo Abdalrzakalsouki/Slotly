@@ -35,4 +35,10 @@ would do differently, and one concept I can now explain.
 20. learnt that a simple text or status return can go directly into the controller but any bussiness logic even if it is simple and short should go to a service for better spreation and control and readbility
 21. learnt that we should handle the throw with specific expection like throw serviceNotAvaliable so Nestjs can map the correct status code -> 503 in this case
 22. learnt that we can make swagger auto detect all the routes in the api and that we can also support a json version
-    _(not started)_
+23. learnt that it is better to make sure that one test containers run per tests
+24. learnt that vitest global run before any worker, ideal place to add run the test containers and it expect setup and tear
+25. learnt that it is better to spread unit, init, e2e through different vitest config file
+26. learnt that for routing http response we use supertest
+27. learnt that pnpm default ci install already has node + run the install with freez lock file
+
+## Stage 1 --- Schema foundations and migrations

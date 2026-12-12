@@ -195,7 +195,7 @@ if you are not careful.
 
 ---
 
-### S0-09 Continuous integration
+### S0-09 Continuous integration (DONE)
 
 **Why:** the machine should run lint, types and tests on every push, so
 `main` stays green.
