@@ -58,6 +58,7 @@ describe('MonitorController', () => {
     const brokenApp: INestApplication<App> =
       brokenModule.createNestApplication();
     await brokenApp.init();
+    brokenApp.useLogger(false);
 
     try {
       const res = await request(brokenApp.getHttpServer())
