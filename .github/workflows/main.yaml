@@ -26,13 +26,16 @@ jobs:
           working-directory: backend
           cache: true
 
+      - name: Run formatter
+        run: pnpm run format-check
+
       - name: Run lint
-        run: pnpm run format
+        run: pnpm run lint
 
       - name: Run typescript
         run: pnpm run typecheck
 
-      - name: Run tests
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      - name: Run unit tests
         run: pnpm run test
+      - name: Run integration tests
+        run: pnpm run test:int

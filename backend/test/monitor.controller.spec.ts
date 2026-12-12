@@ -1,49 +1,52 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { MonitorController } from '../src/monitor/monitor.controller.js';
 import { MonitorService } from '../src/monitor/monitor.service.js';
-import { ServiceUnavailableException } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { startTestContainers } from './helpers/setup-database.js';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { DRIZZLE_DB, DatabaseModule } from '../src/database/database.module.js';
 import { Pool } from 'pg';
+import { inject } from 'vitest';
+import { App } from 'supertest/types.js';
+import request from 'supertest';
 
 describe('MonitorController', () => {
-  let monitorController: MonitorController;
-  let dependencies: Awaited<ReturnType<typeof startTestContainers>> | undefined;
+  let app: INestApplication<App>;
+  let module: TestingModule | undefined;
 
   beforeAll(async () => {
-    dependencies = await startTestContainers();
-    process.env.DATABASE_URL = dependencies.databaseUrl;
-    const { DatabaseModule } =
-      await import('../src/database/database.module.js');
-    const app: TestingModule = await Test.createTestingModule({
+    process.env.DATABASE_URL = inject('DATABASE_URL');
+    module = await Test.createTestingModule({
       imports: [ConfigModule.forRoot({ isGlobal: true }), DatabaseModule],
       controllers: [MonitorController],
       providers: [MonitorService],
     }).compile();
-    monitorController = app.get<MonitorController>(MonitorController);
+    app = module.createNestApplication();
+    await app.init();
   });
 
-  it('should return status ok with health endpint', async () => {
-    const result = await monitorController.checkHealth();
-    expect(result).toEqual({
+  afterAll(async () => {
+    await module?.close();
+    await module?.get(DRIZZLE_DB).$client.end();
+  });
+
+  it('/health (GET)', async () => {
+    return request(app.getHttpServer()).get('/health').expect(200).expect({
       status: 'ok',
     });
   });
 
-  it('should return truen with working db connection', async () => {
-    const result = await monitorController.checkDatabaseConnection();
-    expect(result).toBeTruthy();
+  it('/ready (GET)', async () => {
+    return request(app.getHttpServer()).get('/ready').expect(200);
   });
 
-  it('should return 503 with failing db connection', async () => {
-    const brokenPoll = new Pool({
+  it('/ready (GET) 503', async () => {
+    const brokenPool = new Pool({
       connectionString: 'postgresql://postgres:postgres@127.0.0.1:1/slotly',
       connectionTimeoutMillis: 1000,
     });
-    const brokenClient = drizzle({ client: brokenPoll });
-    const broekenApp: TestingModule = await Test.createTestingModule({
+    const brokenClient = drizzle({ client: brokenPool });
+    const brokenModule: TestingModule = await Test.createTestingModule({
       imports: [DatabaseModule],
       controllers: [MonitorController],
       providers: [MonitorService],
@@ -52,16 +55,22 @@ describe('MonitorController', () => {
       .useValue(brokenClient)
       .compile();
 
-    const brokenMonitorContoller =
-      broekenApp.get<MonitorController>(MonitorController);
+    const brokenApp: INestApplication<App> =
+      brokenModule.createNestApplication();
+    await brokenApp.init();
 
     try {
-      await expect(
-        brokenMonitorContoller.checkDatabaseConnection(),
-      ).rejects.toThrow(ServiceUnavailableException);
+      const res = await request(brokenApp.getHttpServer())
+        .get('/ready')
+        .expect(503);
+
+      const payload = `${res.text ?? ''} ${JSON.stringify(res.body ?? {})}`;
+      expect(payload).not.toMatch(/postgres/i);
+      expect(payload).not.toMatch(/password/i);
+      expect(payload).not.toMatch(inject('DATABASE_URL'));
     } finally {
-      await broekenApp.close();
-      await brokenPoll.end();
+      await brokenPool.end();
+      await brokenApp.close();
     }
   });
 });

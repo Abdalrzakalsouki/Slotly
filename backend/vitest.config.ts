@@ -10,5 +10,6 @@ export default defineConfig({
     include: ['**/*.spec.ts'],
     environment: 'node',
     pool: 'forks',
+    exclude: ['test/**'],
   },
 });

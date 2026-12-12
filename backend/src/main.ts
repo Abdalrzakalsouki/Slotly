@@ -29,7 +29,7 @@ async function bootstrap() {
   };
 
   const openAPIConfig = new DocumentBuilder()
-    .setTitle(`${appInfo.name} API` || 'API')
+    .setTitle(`${appInfo.name || 'Slotly'} API`)
     .setDescription(appInfo.description || 'Booking API')
     .setVersion(appInfo.version || '1.0')
     .addBearerAuth()
