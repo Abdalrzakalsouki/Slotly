@@ -6,6 +6,8 @@ import { AppModule } from './app.module.js';
 import { Logger } from 'pino-nestjs';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { ConfigService } from '@nestjs/config';
+import { ENV } from './config/env.schema.js';
 
 async function bootstrap() {
   const app = await NestFactory.create<NestNodeApplication>(
@@ -17,6 +19,7 @@ async function bootstrap() {
       bufferLogs: true,
     },
   );
+  const config = app.get(ConfigService<ENV, true>);
 
   app.useLogger(app.get(Logger));
 
@@ -44,6 +47,6 @@ async function bootstrap() {
     jsonDocumentUrl: 'docs-json',
   });
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(config.get('PORT', { infer: true }));
 }
 await bootstrap();

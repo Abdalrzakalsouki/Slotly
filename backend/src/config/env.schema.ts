@@ -8,4 +8,10 @@ export const envSchema = z.object({
     (val) => (val === '' ? undefined : val),
     z.string().optional(),
   ),
+  PORT: z.string().optional().default('3000'),
+  NODE_ENV: z
+    .enum(['development', 'production', 'test'])
+    .default('development'),
 });
+
+export type ENV = z.infer<typeof envSchema>;
