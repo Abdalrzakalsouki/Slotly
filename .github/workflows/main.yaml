@@ -5,6 +5,12 @@ on:
     paths:
       - "backend/**"
       - ".github/workflows/**"
+    branches: [main, develop]
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/**"
+    branches: [main, develop]
 
 jobs:
   checks:
