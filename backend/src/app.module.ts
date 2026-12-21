@@ -24,6 +24,8 @@ import { MonitorModule } from './monitor/monitor.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { randomUUID } from 'crypto';
 import { ConfigService } from '@nestjs/config';
+import { parseRequestId } from './config/requestId.schema.js';
+import { ENV } from './config/env.schema.js';
 
 @Catch(HttpException)
 class HttpExceptionFilter extends BaseExceptionFilter {
@@ -50,16 +52,15 @@ class HttpExceptionFilter extends BaseExceptionFilter {
     }),
     LoggerModule.forRootAsync({
       imports: [ConfigModule],
-      inject: [ConfigService],
+      inject: [ConfigService<ENV, true>],
       providers: [],
       useFactory: (config: ConfigService) => {
-        const nodeEnv = config.get<string>('NODE_ENV');
+        const nodeEnv = config.get('NODE_ENV');
         return {
           pinoHttp: {
             genReqId: (req, res) => {
-              const existingId = req.id ?? req.headers['x-request-id'];
-              if (existingId) return existingId;
-              const id = randomUUID();
+              const headerId = parseRequestId(req.headers['x-request-id']);
+              const id = headerId ?? randomUUID();
               res.setHeader('X-Request-Id', id);
               return id;
             },
