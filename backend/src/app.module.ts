@@ -17,13 +17,15 @@ import {
   Logger,
   Catch,
 } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { ConfigModule } from '@nestjs/config';
 import { envSchema } from './config/env.schema.js';
 import { LoggerModule } from 'pino-nestjs';
 import { MonitorModule } from './monitor/monitor.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { randomUUID } from 'crypto';
+import { ConfigService } from '@nestjs/config';
+import { parseRequestId } from './config/requestId.schema.js';
+import { ENV } from './config/env.schema.js';
 
 @Catch(HttpException)
 class HttpExceptionFilter extends BaseExceptionFilter {
@@ -48,13 +50,35 @@ class HttpExceptionFilter extends BaseExceptionFilter {
       isGlobal: true,
       validationSchema: envSchema,
     }),
-    LoggerModule.forRoot(),
+    LoggerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService<ENV, true>],
+      providers: [],
+      useFactory: (config: ConfigService) => {
+        const nodeEnv = config.get('NODE_ENV');
+        return {
+          pinoHttp: {
+            genReqId: (req, res) => {
+              const headerId = parseRequestId(req.headers['x-request-id']);
+              const id = headerId ?? randomUUID();
+              res.setHeader('X-Request-Id', id);
+              return id;
+            },
+            transport:
+              nodeEnv !== 'production' ? { target: 'pino-pretty' } : undefined,
+            redact: [
+              'req.headers.authorization',
+              'req.headers.cookie',
+              'res.headers["set-cookie"]',
+            ],
+          },
+        };
+      },
+    }),
     DatabaseModule,
     MonitorModule,
   ],
-  controllers: [AppController],
   providers: [
-    AppService,
     {
       provide: APP_PIPE,
       useClass: ZodValidationPipe,
