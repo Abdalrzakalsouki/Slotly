@@ -22,6 +22,7 @@ import { envSchema } from './config/env.schema.js';
 import { LoggerModule } from 'pino-nestjs';
 import { MonitorModule } from './monitor/monitor.module.js';
 import { DatabaseModule } from './database/database.module.js';
+import { randomUUID } from 'crypto';
 
 @Catch(HttpException)
 class HttpExceptionFilter extends BaseExceptionFilter {
@@ -46,7 +47,26 @@ class HttpExceptionFilter extends BaseExceptionFilter {
       isGlobal: true,
       validationSchema: envSchema,
     }),
-    LoggerModule.forRoot(),
+    LoggerModule.forRoot({
+      pinoHttp: {
+        genReqId: (req, res) => {
+          const existingId = req.id ?? req.headers['x-request-id'];
+          if (existingId) return existingId;
+          const id = randomUUID();
+          res.setHeader('X-Request-Id', id);
+          return id;
+        },
+        transport:
+          process.env.NODE_ENV !== 'production'
+            ? { target: 'pino-pretty' }
+            : undefined,
+        redact: [
+          'req.headers.authorization',
+          'req.headers.cookie',
+          'res.headers["set-cookie"]',
+        ],
+      },
+    }),
     DatabaseModule,
     MonitorModule,
   ],
