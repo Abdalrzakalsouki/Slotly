@@ -23,6 +23,7 @@ import { LoggerModule } from 'pino-nestjs';
 import { MonitorModule } from './monitor/monitor.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { randomUUID } from 'crypto';
+import { ConfigService } from '@nestjs/config';
 
 @Catch(HttpException)
 class HttpExceptionFilter extends BaseExceptionFilter {
@@ -47,24 +48,30 @@ class HttpExceptionFilter extends BaseExceptionFilter {
       isGlobal: true,
       validationSchema: envSchema,
     }),
-    LoggerModule.forRoot({
-      pinoHttp: {
-        genReqId: (req, res) => {
-          const existingId = req.id ?? req.headers['x-request-id'];
-          if (existingId) return existingId;
-          const id = randomUUID();
-          res.setHeader('X-Request-Id', id);
-          return id;
-        },
-        transport:
-          process.env.NODE_ENV !== 'production'
-            ? { target: 'pino-pretty' }
-            : undefined,
-        redact: [
-          'req.headers.authorization',
-          'req.headers.cookie',
-          'res.headers["set-cookie"]',
-        ],
+    LoggerModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      providers: [],
+      useFactory: (config: ConfigService) => {
+        const nodeEnv = config.get<string>('NODE_ENV');
+        return {
+          pinoHttp: {
+            genReqId: (req, res) => {
+              const existingId = req.id ?? req.headers['x-request-id'];
+              if (existingId) return existingId;
+              const id = randomUUID();
+              res.setHeader('X-Request-Id', id);
+              return id;
+            },
+            transport:
+              nodeEnv !== 'production' ? { target: 'pino-pretty' } : undefined,
+            redact: [
+              'req.headers.authorization',
+              'req.headers.cookie',
+              'res.headers["set-cookie"]',
+            ],
+          },
+        };
       },
     }),
     DatabaseModule,
